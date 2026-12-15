@@ -1,6 +1,7 @@
 import { assert } from "../../shared/utils/assert";
 import { getMountedAxisState } from "../mutable-state/axes";
 import { adjustLayoutForSeparator } from "../utils/adjustLayoutForSeparator";
+import { areSeparatorItemsReversed } from "../utils/areSeparatorItemsReversed";
 import { findSeparatorAxis } from "../utils/findSeparatorAxis";
 import { getEnabledSeparators } from "../utils/getEnabledSeparators";
 import { getExpandedItemSize } from "../utils/getExpandedItemSize";
@@ -39,9 +40,17 @@ export function onDocumentKeyDown(event: KeyboardEvent) {
 
   // Arrow keys move the separator to the next snap size (if there is one)
   const step = (direction: -1 | 1) => {
+    const axisState = getMountedAxisState(axis.id, true);
+
+    // Move the separator in the direction of the arrow key,
+    // even if its items have swapped places since the axis was mounted
+    if (areSeparatorItemsReversed({ axis, axisState, separator })) {
+      direction = direction === 1 ? -1 : 1;
+    }
+
     const delta = getKeyboardStepDelta({
       axis,
-      axisState: getMountedAxisState(axis.id, true),
+      axisState,
       direction,
       separator
     });

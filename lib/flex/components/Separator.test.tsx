@@ -2,7 +2,7 @@
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef } from "react";
+import { createRef, type RefObject } from "react";
 import type { GroupImperativeHandle } from "../types";
 import { describe, expect, test, vi } from "vitest";
 import { subscribeToMountedAxis } from "../../global/mutable-state/axes";
@@ -152,6 +152,73 @@ describe("Separator", () => {
       );
     }
   );
+
+  describe("arrow keys", () => {
+    // Left to right: [left][right]; right to left (e.g. within dir="rtl"): [right][left]
+    const setBounds = (direction: "ltr" | "rtl" | "hidden") =>
+      setElementBoundsFunction((element) => {
+        if (direction === "hidden") {
+          return new DOMRect(0, 0, 0, 0);
+        }
+        switch (element.id) {
+          case "left": {
+            return new DOMRect(direction === "ltr" ? 0 : 50, 0, 50, 50);
+          }
+          case "separator": {
+            return new DOMRect(50, 0, 0, 50);
+          }
+          case "right": {
+            return new DOMRect(direction === "ltr" ? 50 : 0, 0, 50, 50);
+          }
+        }
+      });
+
+    const ui = (groupRef: RefObject<GroupImperativeHandle | null>) => (
+      <Group groupRef={groupRef}>
+        <Panel id="left" />
+        <Separator id="separator" />
+        <Panel id="right" />
+      </Group>
+    );
+
+    test("follow the direction of the arrow when mounted right to left", async () => {
+      setBounds("rtl");
+      const groupRef = createRef<GroupImperativeHandle>();
+      render(ui(groupRef));
+      act(() => screen.getByRole("separator").focus());
+
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 55, right: 45 });
+
+      await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 45, right: 55 });
+    });
+
+    test("follow the direction of the arrow after the panels swap places (e.g. a change to right to left)", async () => {
+      setBounds("ltr");
+      const groupRef = createRef<GroupImperativeHandle>();
+      render(ui(groupRef));
+      setBounds("rtl");
+      act(() => screen.getByRole("separator").focus());
+
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 55, right: 45 });
+
+      await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 45, right: 55 });
+    });
+
+    test("follow the direction of the arrow when mounted hidden and shown right to left", async () => {
+      setBounds("hidden");
+      const groupRef = createRef<GroupImperativeHandle>();
+      render(ui(groupRef));
+      setBounds("rtl");
+      act(() => screen.getByRole("separator").focus());
+
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(groupRef.current!.getLayout()).toEqual({ left: 55, right: 45 });
+    });
+  });
 
   describe("disabled prop", () => {
     test("keyboard resizing follows changes to disabled state", async () => {

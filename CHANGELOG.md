@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix the arrow keys moving a `Separator` the wrong way after its panels swap places on screen, e.g. a `Group` that mounted while hidden and is then shown within `dir="rtl"`, or a page whose direction changes to right-to-left after the `Group` mounts. - [#866](https://github.com/bvaughn/react-resizable-panels/issues/866)
+
 ## 4.27.3
 
 - Fix `useDefaultLayout` not importing a layout saved by version 3 when the `panelIds` param is not in alphabetical order (e.g. `["left", "center", "right"]`). - [#864](https://github.com/bvaughn/react-resizable-panels/pull/864)
