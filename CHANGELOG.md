@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix a collapsed `Panel` (or `Grid` track) whose `collapsedSize` is not a percentage (e.g. `"48px"`) not being restored to its pre-collapse size by `expand()` or the <kbd>Enter</kbd> key after the `Group` (or `Grid`) was resized; it stayed collapsed or expanded to the wrong size.
+
 ## 4.27.5
 
 - Fix a `Panel` whose `defaultSize` has no unit (e.g. `"25"`, which means 25%) not being sized before the `Group` mounts, causing a layout shift when server rendering. - [#868](https://github.com/bvaughn/react-resizable-panels/pull/868)
